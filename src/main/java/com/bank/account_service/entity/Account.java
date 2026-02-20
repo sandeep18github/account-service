@@ -1,8 +1,6 @@
 package com.bank.account_service.entity;
 
-import jakarta.persistence.Entity;
-import jakarta.persistence.Id;
-import jakarta.persistence.Table;
+import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
@@ -37,6 +35,19 @@ public class Account {
 
     private LocalDateTime updatedAt;
 
+    @Column(nullable = false)
     @Version
     private Long version;
+
+    @PrePersist
+    public void prePersist() {
+        this.createdAt = LocalDateTime.now();
+        this.createdBy = "SYSTEM";
+        this.version = 0L;   // ensure not null
+    }
+
+    @PreUpdate
+    public void preUpdate() {
+        this.updatedAt = LocalDateTime.now();
+    }
 }
