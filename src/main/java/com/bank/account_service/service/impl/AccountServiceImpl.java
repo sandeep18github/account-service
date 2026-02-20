@@ -32,8 +32,8 @@ public class AccountServiceImpl implements AccountService {
         account.setBalance(request.getInitialBalance());
         account.setCurrency(request.getCurrency());
         account.setStatus("ACTIVE");
-        account.setCreatedAt(LocalDateTime.now());
-        account.setCreatedBy("SYSTEM");
+//        account.setCreatedAt(LocalDateTime.now());
+//        account.setCreatedBy("SYSTEM");
 
         accountRepository.save(account);
 
