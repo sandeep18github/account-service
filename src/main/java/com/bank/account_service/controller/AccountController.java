@@ -1,13 +1,12 @@
 package com.bank.account_service.controller;
 
+import com.bank.account_service.dto.AccountResponse;
 import com.bank.account_service.dto.CreateAccountRequest;
+import com.bank.account_service.entity.Account;
 import com.bank.account_service.service.AccountService;
 import jakarta.validation.Valid;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
 @RestController
 @RequestMapping("/accounts")
@@ -25,6 +24,15 @@ public class AccountController {
         String accountNumber = accountService.createAccount(request);
 
         return ResponseEntity.ok(accountNumber);
+
+    }
+
+    @GetMapping("/{accountNumber}")
+    public ResponseEntity<AccountResponse> getAccount(@PathVariable String accountNumber){
+
+        AccountResponse response = accountService.getAccount(accountNumber);
+
+        return ResponseEntity.ok(response);
 
     }
 }
