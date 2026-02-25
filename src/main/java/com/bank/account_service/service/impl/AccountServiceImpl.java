@@ -2,9 +2,14 @@ package com.bank.account_service.service.impl;
 
 import com.bank.account_service.dto.AccountResponse;
 import com.bank.account_service.dto.CreateAccountRequest;
+import com.bank.account_service.dto.TransferRequest;
+import com.bank.account_service.dto.TransferResponse;
 import com.bank.account_service.entity.Account;
+import com.bank.account_service.entity.Transaction;
+import com.bank.account_service.exception.BadRequestException;
 import com.bank.account_service.exception.ResourceNotFoundException;
 import com.bank.account_service.repository.AccountRepository;
+import com.bank.account_service.repository.TransactionRespository;
 import com.bank.account_service.service.AccountService;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -18,10 +23,13 @@ public class AccountServiceImpl implements AccountService {
 
     private final AccountRepository accountRepository;
 
-    public AccountServiceImpl(AccountRepository accountRepository){
-        this.accountRepository = accountRepository;
+    private final TransactionRespository transactionRespository;
 
+    public AccountServiceImpl(AccountRepository accountRepository, TransactionRespository transactionRespository){
+        this.accountRepository = accountRepository;
+        this.transactionRespository = transactionRespository;
     }
+
 
     @Override
     @Transactional
@@ -57,5 +65,45 @@ public class AccountServiceImpl implements AccountService {
                             .currency(account.getCurrency())
                             .status(account.getStatus())
                             .build();
+    }
+
+    @Override
+    @Transactional
+    public TransferResponse moneyTransfer(TransferRequest request) {
+        // Fetch both accounts with optimistic locking
+        Account from =accountRepository.findById(request.getFromAccount())
+                .orElseThrow(()-> new ResourceNotFoundException("From Account not found: "+request.getFromAccount()));
+
+        Account to =accountRepository.findById(request.getToAccount())
+                .orElseThrow(()-> new ResourceNotFoundException("To Account not found: "+request.getToAccount()));
+
+        // Check sufficient balance
+        if(from.getBalance().compareTo(request.getAmount()) < 0){
+            throw new BadRequestException("Insufficient Balance");
+        }
+
+        // Debit & Credit
+        from.setBalance(from.getBalance().subtract(request.getAmount()));
+        to.setBalance(to.getBalance().add(request.getAmount()));
+
+        accountRepository.save(from);
+        accountRepository.save(to);
+
+        // Save transaction
+        Transaction txn = new Transaction();
+        txn.setFromAccount(from.getAccountNumber());
+        txn.setToAccount(to.getAccountNumber());
+        txn.setAmount(request.getAmount());
+        txn.setCurrency(from.getCurrency());
+        transactionRespository.save(txn);
+
+
+
+        return TransferResponse.builder().fromAccount(request.getFromAccount())
+                .toAccount(request.getToAccount())
+                .status("SUCCESS")
+                .message("Transfer Completed")
+                .build();
+
     }
 }

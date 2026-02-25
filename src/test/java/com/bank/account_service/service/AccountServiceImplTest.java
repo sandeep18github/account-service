@@ -1,7 +1,9 @@
 package com.bank.account_service.service;
 
 import com.bank.account_service.dto.AccountResponse;
+import com.bank.account_service.dto.TransferRequest;
 import com.bank.account_service.entity.Account;
+import com.bank.account_service.exception.BadRequestException;
 import com.bank.account_service.exception.ResourceNotFoundException;
 import com.bank.account_service.repository.AccountRepository;
 import com.bank.account_service.service.impl.AccountServiceImpl;
@@ -54,5 +56,28 @@ public class AccountServiceImplTest {
         when(accountRepository.findById("12345")).thenReturn(Optional.empty());
 
         assertThrows(ResourceNotFoundException.class,()-> accountService.getAccount("12345"));
+    }
+
+    @Test
+    void transferMoney_shouldThrowException_whenInsufficientBalnace(){
+
+        Account from = new Account();
+        from.setAccountNumber("ACC01");
+        from.setBalance(BigDecimal.valueOf(300));
+
+        Account to = new Account();
+        to.setAccountNumber("ACC02");
+        to.setBalance(BigDecimal.valueOf(500));
+
+        when(accountRepository.findById("ACC01")).thenReturn(Optional.of(from));
+        when(accountRepository.findById("ACC02")).thenReturn(Optional.of(to));
+
+        TransferRequest request = new TransferRequest();
+
+        request.setFromAccount("ACC01");
+        request.setToAccount("ACC02");
+        request.setAmount(BigDecimal.valueOf(400));
+
+        assertThrows(BadRequestException.class,()->accountService.moneyTransfer(request));
     }
 }

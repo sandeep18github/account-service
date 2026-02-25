@@ -2,6 +2,8 @@ package com.bank.account_service.controller;
 
 import com.bank.account_service.dto.AccountResponse;
 import com.bank.account_service.dto.CreateAccountRequest;
+import com.bank.account_service.dto.TransferRequest;
+import com.bank.account_service.dto.TransferResponse;
 import com.bank.account_service.entity.Account;
 import com.bank.account_service.service.AccountService;
 import jakarta.validation.Valid;
@@ -34,5 +36,11 @@ public class AccountController {
 
         return ResponseEntity.ok(response);
 
+    }
+
+    @PostMapping("/transfer")
+    public ResponseEntity<TransferResponse> moneyTransfer(@Valid @RequestBody TransferRequest request){
+        TransferResponse response = accountService.moneyTransfer(request);
+        return ResponseEntity.ok(response);
     }
 }
